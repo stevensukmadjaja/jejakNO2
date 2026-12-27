@@ -465,19 +465,24 @@
   const derajat = (v) =>
     Math.abs(v).toLocaleString('id-ID', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + '°';
   const tahunAktif = () =>
-    state.mode === 'one' || state.mode === 'three' || state.mode === 'four' ? state.y : state.b;
+    state.mode === 'one' || state.mode === 'three' || state.mode === 'four' ? state.y : Math.max(state.a, state.b);
+  // mode perbandingan: tahun awal mengikuti pilihan pengguna
+  const tahunPembanding = () => (state.mode === 'swipe' ? Math.min(state.a, state.b) : 2019);
   // panel kanan: angka wilayah yang dipilih + peringkat
   const tampilInfo = () => {
     const wil = data.regions[state.sel],
       tahun = tahunAktif(),
       batas = el('thr').value;
     const z = Object.fromEntries(TAHUN.map((k) => [k, hitungWilayah(k, state.sel)]));
-    const selisih = Math.round((z[tahun].m / z[2019].m - 1) * 100);
+    const awal = tahunPembanding();
+    const selisih = Math.round((z[tahun].m / z[awal].m - 1) * 100);
     const paling = Math.max(...TAHUN.map((k) => z[k].m));
 
     let ket = 'Rata-rata ' + tahun;
-    if (tahun !== 2019 && selisih)
-      ket += `, ${selisih < 0 ? 'turun' : 'naik'} ${Math.abs(selisih)}% dibanding 2019`;
+    if (tahun !== awal) {
+      const arah = selisih < 0 ? 'turun' : 'naik';
+      ket += selisih ? `, ${arah} ${Math.abs(selisih)}% dibanding ${awal}` : `, sama dengan ${awal}`;
+    }
 
     const batang = TAHUN.map(
       (k) => `
