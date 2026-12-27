@@ -37,3 +37,7 @@ The values shown are tropospheric column NO₂ observed by satellite, not ground
 Nickholas Steven Sukmadjaja, for a Geographical Information System course.
 
 The Hanken Grotesk font is licensed under the SIL Open Font License (`OFL.txt`).
+
+## Contributions
+
+The research material, initial Earth Engine script, design direction, and revisions were provided by the author. Claude (Anthropic) assisted in developing the code, logo, and written content.
