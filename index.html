@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Jejak NO₂</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <meta
+      name="claude:search"
+      content="Dashboard GIS berbahasa Indonesia tentang gas NO₂ di atmosfer Jabodetabek tahun 2019, 2020, 2025, dan 2026. Pengguna membandingkan peta dua tahun, melihat empat peta, grafik intensitas 3D, nilai per wilayah, analisis bersama hasil penelitian lain, rekomendasi singkat per kelompok pembaca, serta daftar pustaka. Tampilan putih dengan krem sangat tipis dengan menu samping."
+    />
+  </head>
+  <body>
+    <header id="top">
+      <h1 class="lg">
+        <a class="up" href="#peta" aria-label="Jejak NO₂, kembali ke atas"
+          ><img src="logo.svg" width="40" height="40" alt="" /><span><b>Jejak NO₂</b></span></a
+        >
+      </h1>
+      <nav aria-label="Menu">
+        <a href="#peta" aria-current="true"
+          ><svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12" /></svg
+          >Peta</a
+        ><a href="#analisis"
+          ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17V9M8 17V4M13 17v-6M18 17V7" /></svg>Analisis</a
+        ><a href="#rekomendasi"
+          ><svg viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M3 5l1.500 1.500L7 4M3 11l1.500 1.500L7 10M3 17l1.500 1.500L7 16M10 5.500h7M10 11.500h7M10 17.500h7"
+            /></svg
+          >Rekomendasi</a
+        ><a href="#pustaka"
+          ><svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 3h9a3 3 0 0 1 3 3v11H6a2 2 0 0 1-2-2zM4 15a2 2 0 0 1 2-2h10" /></svg
+          >Daftar pustaka</a
+        >
+      </nav>
+      <div id="kt" aria-hidden="true"><img src="kontur.svg" width="290" height="266" alt="" /></div>
+    </header>
+    <main class="pg">
+      <div class="in">
+        <div id="peta">
+          <div class="hd1">
+            <h2>Dashboard perbandingan kadar NO₂ Jabodetabek</h2>
+            <p>Perbandingan kadar NO₂ sebelum, selama, dan setelah pandemi COVID-19.</p>
+          </div>
+          <dl class="kpi" id="kpi"></dl>
+          <div id="app" class="card">
+            <div id="mid">
+              <div id="bar">
+                <div id="modes" role="group" aria-label="Tampilan peta"></div>
+                <div id="time"></div>
+              </div>
+              <div id="not" hidden>Ketinggian grafik menunjukkan besarnya kadar NO₂, bukan ketinggian permukaan tanah.</div>
+              <div id="map">
+                <canvas
+                  id="cv"
+                  tabindex="0"
+                  role="img"
+                  aria-label="Peta NO₂ Jabodetabek. Tombol panah untuk menggeser, plus dan minus untuk memperbesar."
+                ></canvas>
+                <div
+                  id="sw"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="Garis pembatas tahun"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow="50"
+                  hidden
+                >
+                  <svg viewBox="0 0 20 20"><path d="M7 5l-5 5 5 5M13 5l5 5-5 5" /></svg>
+                </div>
+                <div class="zm">
+                  <button id="zi" aria-label="Perbesar">
+                    <svg viewBox="0 0 18 18"><path d="M9 3v12M3 9h12" /></svg></button
+                  ><button id="zo" aria-label="Perkecil">
+                    <svg viewBox="0 0 18 18"><path d="M3 9h12" /></svg></button
+                  ><button id="zh" aria-label="Tampilkan seluruh Jabodetabek" title="Tampilkan seluruh Jabodetabek">
+                    <svg viewBox="0 0 18 18"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4" /></svg>
+                  </button>
+                </div>
+                <details id="ly">
+                  <summary>
+                    <svg viewBox="0 0 18 18"><path d="M9 2l7 4-7 4-7-4zM2 10l7 4 7-4" /></svg>Atur lapisan
+                  </summary>
+                  <div id="lp">
+                    <fieldset>
+                      <legend>Lapisan</legend>
+                      <label class="ck">Kadar NO₂<input type="checkbox" id="l-no2" checked /></label
+                      ><label class="ck">Batas wilayah<input type="checkbox" id="l-adm" checked /></label
+                      ><label class="ck">Nama wilayah<input type="checkbox" id="l-lab" checked /></label>
+                    </fieldset>
+                    <fieldset>
+                      <legend>Penyaringan</legend>
+                      <label class="ck">Tampilkan kadar tinggi saja<input type="checkbox" id="l-thr" /></label
+                      ><label class="rg" id="thr-w" hidden
+                        ><span>Nilai minimum <output id="o-thr">100 µmol/m²</output></span
+                        ><input type="range" id="thr" min="20" max="180" step="10" value="100"
+                      /></label>
+                    </fieldset>
+                    <fieldset>
+                      <legend>Warna</legend>
+                      <div class="pa">
+                        <label
+                          ><input type="radio" name="pl" value="0" checked /><i
+                            style="background: linear-gradient(90deg, blue, cyan, yellow, orange, red)"
+                          ></i
+                          >Biru–merah</label
+                        ><label
+                          ><input type="radio" name="pl" value="1" /><i
+                            style="background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725)"
+                          ></i
+                          >Ramah buta warna</label
+                        >
+                      </div>
+                      <label class="rg" style="margin-top: 12px"
+                        ><span>Opasitas <output id="o-op">85%</output></span
+                        ><input type="range" id="op" min="20" max="100" value="85"
+                      /></label>
+                    </fieldset>
+                  </div>
+                </details>
+                <div id="leg"></div>
+                <div id="pos" hidden></div>
+                <div id="hint">Tekan tombol Ctrl sambil menggulir untuk memperbesar peta</div>
+                <div id="load">Memuat peta…</div>
+              </div>
+            </div>
+            <aside id="ins" aria-label="Nilai NO₂">
+              <div class="tabs" role="tablist">
+                <button role="tab" id="t-w" aria-selected="true">Per wilayah</button
+                ><button role="tab" id="t-p" aria-selected="false">Profil lintasan</button>
+              </div>
+              <div id="p-w">
+                <div id="info" aria-live="polite"></div>
+                <h3 id="rk"></h3>
+                <div id="rank"></div>
+              </div>
+              <div id="p-p" hidden>
+                <h3>Kadar NO₂ sepanjang lintasan A–B</h3>
+                <p class="muted jarak">Geser titik A atau B pada peta untuk mengubah lintasan.</p>
+                <svg
+                  class="ch"
+                  id="prof"
+                  height="290"
+                  role="img"
+                  aria-label="Grafik NO₂ sepanjang garis A ke B, empat tahun"
+                ></svg>
+                <div id="pread"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="card rv" id="why">
+          <h3>Alasan pemilihan tahun</h3>
+          <dl>
+            <div>
+              <dt>2019</dt>
+              <dd>Sebelum pandemi</dd>
+            </div>
+            <div>
+              <dt>2020</dt>
+              <dd>Masa PSBB <a class="ct" href="#d-det">(detikNews, 2020)</a></dd>
+            </div>
+            <div>
+              <dt>2025</dt>
+              <dd>Aktivitas telah pulih</dd>
+            </div>
+            <div>
+              <dt>2026</dt>
+              <dd>Kondisi terkini</dd>
+            </div>
+          </dl>
+          <p>
+            Tahun 2021–2022 tidak digunakan karena PPKM baru dicabut pada akhir 2022 <a class="ct" href="#d-set">(Sekretariat Kabinet RI, 2022)</a>. Perubahan versi data satelit setelah 2020 dapat memengaruhi besar kenaikan <a class="ct" href="#d-gef">(van Geffen dkk., 2022)</a>.
+          </p>
+        </div>
+
+        <section id="analisis">
+          <div class="sh rv">
+            <h2>Analisis</h2>
+            <p id="sum"></p>
+          </div>
+          <div class="gr">
+            <div class="card rv">
+              <h3>Luas wilayah berkadar NO₂ tinggi</h3>
+              <p class="s">Dalam km². Kadar tergolong tinggi mulai dari 100 µmol/m².</p>
+              <svg
+                class="ch"
+                id="ar"
+                height="302"
+                role="img"
+                aria-label="Diagram batang luas area dengan kadar NO₂ tinggi per tahun"
+              ></svg>
+              <div class="key">
+                <span><i style="background: var(--rose)"></i>Tinggi (100–150)</span
+                ><span><i style="background: var(--red)"></i>Sangat tinggi (150 ke atas)</span>
+              </div>
+            </div>
+            <div class="card rv" style="--d: 60ms">
+              <h3>Sumber emisi nitrogen oksida</h3>
+              <p class="s">Di Jakarta. NO₂ termasuk nitrogen oksida.</p>
+              <div class="bs">
+                <div class="hr">
+                  <span>Transportasi</span><b>72,4%</b><i class="hb" style="width: 72.4%; background: var(--ink)"></i>
+                </div>
+                <div class="hr">
+                  <span>Industri pengolahan</span><b>11,5%</b
+                  ><i class="hb" style="width: 11.5%; background: var(--g1)"></i>
+                </div>
+                <div class="hr">
+                  <span>Sumber lainnya</span><b>16,1%</b><i class="hb" style="width: 16.1%; background: var(--g1)"></i>
+                </div>
+              </div>
+              <p class="tx">Pedoman WHO: rata-rata tahunan NO₂ maksimal 10 µg/m³ <a class="ct" href="#d-who">(WHO, 2021)</a>.</p>
+              <p class="sr">
+                Sumber data: <a class="ct" href="#d-bpk">BPK DKI Jakarta (2021)</a>;
+                <a class="ct" href="#d-dlh">DLH DKI Jakarta (2021)</a>
+              </p>
+            </div>
+            <div class="card rv" style="--d: 120ms">
+              <h3>Hasil penelitian terdahulu</h3>
+              <p class="s">Kadar NO₂ Jakarta, dalam µmol/m²</p>
+              <div class="bs">
+                <div class="hr">
+                  <span>Sebelum PSBB</span><b>214</b><i class="hb" style="width: 100%; background: var(--g1)"></i>
+                </div>
+                <div class="hr">
+                  <span>Selama PSBB</span><b>155</b><i class="hb" style="width: 72.4%; background: var(--blue)"></i>
+                </div>
+                <div class="hr">
+                  <span>Setelah PSBB</span><b>176</b><i class="hb" style="width: 82.2%; background: var(--g1)"></i>
+                </div>
+              </div>
+              <p class="tx">
+                Pada April–Juni, kadar NO₂ turun 35% (2020) lalu naik 54% (2021)
+                <a class="ct" href="#d-gre">(Greenpeace Indonesia, 2021)</a>.
+              </p>
+              <p class="sr">Sumber data: <a class="ct" href="#d-pra">Prasetyo dkk. (2023)</a></p>
+            </div>
+          </div>
+        </section>
+
+        <section id="rekomendasi">
+          <div class="sh rv"><h2>Rekomendasi</h2><p>Langkah yang dapat dilakukan untuk mengurangi emisi NO₂.</p></div>
+          <div class="card rv" id="lk">
+            <div id="lt" role="tablist" aria-label="Kelompok"></div>
+            <div id="lb" role="tabpanel" aria-labelledby="lt0"></div>
+          </div>
+        </section>
+
+        <section id="pustaka">
+          <div class="sh rv"><h2>Daftar pustaka</h2></div>
+          <ul class="card" id="pl">
+            <li class="th" aria-hidden="true">
+              <span>Penulis</span><span>Tahun</span><span>Judul dan penerbit</span><span></span>
+            </li>
+            <li id="d-kom">
+              <b>Alexander, H. B.</b><time>2023</time
+              ><span
+                ><span class="t">Solusi KLHK tekan polusi, dorong kendaraan listrik dan uji emisi</span
+                ><small>Kompas.com, 17 Agustus</small></span
+              ><a
+                href="https://lestari.kompas.com/read/2023/08/17/210000086/solusi-klhk-tekan-polusi-dorong-kendaraan-listrik-dan-uji-emisi"
+                aria-label="Buka sumber: Solusi KLHK tekan polusi, dorong kendaraan listrik dan uji emisi"
+                >Buka</a
+              >
+            </li>
+            <li id="d-ant">
+              <b>ANTARA</b><time>2026</time
+              ><span><span class="t">Pemprov DKI sebut HBKB tekan polusi udara</span><small>Terbit 8 Juni</small></span
+              ><a
+                href="https://www.antaranews.com/berita/5598799/pemprov-dki-sebut-hbkb-tekan-polusi-udara"
+                aria-label="Buka sumber: Pemprov DKI sebut HBKB tekan polusi udara"
+                >Buka</a
+              >
+            </li>
+            <li id="d-bpk">
+              <b>BPK Perwakilan Provinsi DKI Jakarta</b><time>2021</time
+              ><span><span class="t">Catatan berita: Pengendalian pencemaran udara di Provinsi DKI Jakarta</span></span
+              ><a
+                href="https://jakarta.bpk.go.id/wp-content/uploads/2021/12/Catber-Pengendalian-Pencemaran-Udara-Jakarta.pdf"
+                aria-label="Buka sumber: Catatan berita: Pengendalian pencemaran udara di Provinsi DKI Jakarta"
+                >Buka</a
+              >
+            </li>
+            <li id="d-det">
+              <b>detikNews</b><time>2020</time
+              ><span
+                ><span class="t">Timeline PSBB Jakarta hingga tarik rem darurat</span
+                ><small>Terbit 10 September</small></span
+              ><a
+                href="https://news.detik.com/berita/d-5167032/timeline-psbb-jakarta-hingga-tarik-"
+                aria-label="Buka sumber: Timeline PSBB Jakarta hingga tarik rem darurat"
+                >Buka</a
+              >
+            </li>
+            <li id="d-dlh">
+              <b>Dinas Lingkungan Hidup Provinsi DKI Jakarta</b><time>2021</time
+              ><span
+                ><span class="t"
+                  >Transportasi dan industri pengolahan menjadi kontributor terbesar polusi udara di Jakarta</span
+                ><small>Terbit 11 Oktober</small></span
+              ><a
+                href="https://rendahemisi.jakarta.go.id/article/41/transportasi-dan-industri-pengolahan-menjadi-kontributor-terbesar-polusi-udara-di-jakarta"
+                aria-label="Buka sumber: Transportasi dan industri pengolahan menjadi kontributor terbesar polusi udara di Jakarta"
+                >Buka</a
+              >
+            </li>
+            <li id="d-gre">
+              <b>Greenpeace Indonesia</b><time>2021</time
+              ><span
+                ><span class="t">Polusi udara kembali mengancam kesehatan masyarakat rentan</span
+                ><small>Terbit 18 Oktober</small></span
+              ><a
+                href="https://www.greenpeace.org/indonesia/siaran-pers/45422/polusi-udara-kembali-mengancam-kesehatan-masyarakat-rentan/"
+                aria-label="Buka sumber: Polusi udara kembali mengancam kesehatan masyarakat rentan"
+                >Buka</a
+              >
+            </li>
+            <li id="d-kom2">
+              <b>Kompas.com</b><time>2024</time
+              ><span
+                ><span class="t">Ini ikhtiar Pemprov Jakarta tekan emisi dari transportasi</span
+                ><small>Terbit 14 Oktober</small></span
+              ><a
+                href="https://lestari.kompas.com/read/2024/10/14/105300586/ini-ikhtiar-pemprov-jakarta-tekan-emisi-dari-transportasi"
+                aria-label="Buka sumber: Ini ikhtiar Pemprov Jakarta tekan emisi dari transportasi"
+                >Buka</a
+              >
+            </li>
+            <li id="d-pra">
+              <b>Prasetyo, A. D., Bashit, N., Yusuf, M. A., &amp; Rassarandi, F. D.</b><time>2023</time
+              ><span
+                ><span class="t"
+                  >Analysis the effect of large-scale social restrictions on air quality in DKI Jakarta</span
+                ><small><i>Journal of Applied Geospatial Information, 7</i>(2)</small></span
+              ><a
+                href="https://jurnal.polibatam.ac.id/index.php/JAGI/article/view/5224"
+                aria-label="Buka sumber: Analysis the effect of large-scale social restrictions on air quality in DKI Jakarta"
+                >Buka</a
+              >
+            </li>
+            <li id="d-set">
+              <b>Sekretariat Kabinet Republik Indonesia</b><time>2022</time
+              ><span
+                ><span class="t">Presiden Jokowi umumkan pencabutan kebijakan PPKM</span
+                ><small>Terbit 30 Desember</small></span
+              ><a
+                href="https://setkab.go.id/presiden-jokowi-umumkan-pencabutan-kebijakan-ppkm/"
+                aria-label="Buka sumber: Presiden Jokowi umumkan pencabutan kebijakan PPKM"
+                >Buka</a
+              >
+            </li>
+            <li id="d-gef">
+              <b
+                >van Geffen, J., Eskes, H., Compernolle, S., Pinardi, G., Verhoelst, T., Lambert, J.-C., Sneep, M., ter
+                Linden, M., Ludewig, A., Boersma, K. F., &amp; Veefkind, J. P.</b
+              ><time>2022</time
+              ><span
+                ><span class="t"
+                  >Sentinel-5P TROPOMI NO₂ retrieval: Impact of version v2.2 improvements and comparisons with OMI and
+                  ground-based data</span
+                ><small><i>Atmospheric Measurement Techniques, 15</i>, 2037–2060</small></span
+              ><a
+                href="https://doi.org/10.5194/amt-15-2037-2022"
+                aria-label="Buka sumber: Sentinel-5P TROPOMI NO₂ retrieval: Impact of version v2.2 improvements and comparisons with OMI and ground-based data"
+                >Buka</a
+              >
+            </li>
+            <li id="d-who">
+              <b>World Health Organization</b><time>2021</time
+              ><span><span class="t">WHO global air quality guidelines</span><small>Geneva: WHO</small></span
+              ><a
+                href="https://www.who.int/publications/i/item/9789240034228"
+                aria-label="Buka sumber: WHO global air quality guidelines"
+                >Buka</a
+              >
+            </li>
+          </ul>
+          <p class="nb">
+            Data satelit Sentinel-5P periode Juli–September, diolah dengan Google Earth Engine. Batas wilayah:
+            <a href="https://www.geoboundaries.org">geoBoundaries</a>.
+          </p>
+        </section>
+      </div>
+      <div class="in">
+        <div id="unduh"><h3>Unduh</h3>
+<div class="daftar">
+<a class="card" href="NO2_Jabodetabek.xlsx" download data-unduh="NO2_Jabodetabek.xlsx">
+<span class="ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></svg></span>
+<span class="nama"><b>Data NO₂</b><small>Excel · rata-rata dan luas per wilayah</small></span>
+<svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a>
+<a class="card" href="skrip_GEE_NO2.txt" download data-unduh="skrip_GEE_NO2.txt">
+<span class="ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span>
+<span class="nama"><b>Skrip Earth Engine</b><small>TXT · kode pengolahan Sentinel-5P</small></span>
+<svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a>
+</div>
+<p id="status-unduh" role="status"></p></div>
+<footer>
+          <div class="lg">
+            <a class="up" href="#peta" aria-label="Jejak NO₂, kembali ke atas"
+              ><img src="logo.svg" width="40" height="40" alt="" /><span><b>Jejak NO₂</b></span></a
+            >
+          </div>
+          <p>
+            <b>Geographical Information System</b>Nickholas Steven Sukmadjaja
+          </p>
+        </footer>
+      </div>
+    </main>
+    <div id="tip" hidden></div>
+    <script src="main.js"></script>
+  </body>
+</html>

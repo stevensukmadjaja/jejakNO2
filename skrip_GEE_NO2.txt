@@ -1,0 +1,61 @@
+// NO2 Jabodetabek, Juli-September
+var roi = ee.Geometry.Rectangle([106.2, -6.9, 107.4, -5.8], null, false);
+var tahun = [2019, 2020, 2025, 2026];
+
+var peta = ee.Image.cat(tahun.map(function (t) {
+  return ee.ImageCollection('COPERNICUS/S5P/OFFL/L3_NO2')
+    .filterBounds(roi)
+    .filterDate(t + '-07-01', t + '-10-01')
+    .select('tropospheric_NO2_column_number_density')
+    .mean()
+    .multiply(1e6)               // ke mikromol/m2
+    .rename('no2_' + t)
+    .toFloat();
+}));
+
+// kota/kabupaten Jabodetabek
+var titik = [
+  ['Jakarta Pusat', 106.845, -6.165], ['Jakarta Selatan', 106.795, -6.255],
+  ['Jakarta Barat', 106.755, -6.175], ['Jakarta Timur', 106.945, -6.185],
+  ['Jakarta Utara', 106.895, -6.125], ['Kota Tangerang', 106.655, -6.155],
+  ['Tangerang Selatan', 106.695, -6.295], ['Depok', 106.835, -6.405],
+  ['Kota Bekasi', 106.985, -6.285], ['Kota Bogor', 106.785, -6.565],
+  ['Kab. Tangerang', 106.495, -6.145], ['Kab. Bekasi', 107.135, -6.195],
+  ['Kab. Bogor', 106.575, -6.505]
+];
+var adm = ee.FeatureCollection('WM/geoLab/geoBoundaries/600/ADM2')
+  .filter(ee.Filter.eq('shapeGroup', 'IDN'));
+var wilayah = ee.FeatureCollection(titik.map(function (p) {
+  var f = ee.Feature(adm.filterBounds(ee.Geometry.Point([p[1], p[2]])).first());
+  return ee.Feature(f.geometry(), {wilayah: p[0]});
+}));
+var semua = wilayah.merge(ee.FeatureCollection([
+  ee.Feature(wilayah.geometry(), {wilayah: 'Jabodetabek'})
+]));
+
+// statistik rata-rata dan luas
+var hasil = ee.FeatureCollection(tahun.map(function (t) {
+  var no2 = peta.select('no2_' + t);
+  var luas = ee.Image.pixelArea().divide(1e6);
+  var gambar = no2.rename('rata_rata')
+    .addBands(luas.updateMask(no2.gte(100)).unmask(0).rename('luas_min100'))
+    .addBands(luas.updateMask(no2.gte(150)).unmask(0).rename('luas_min150'));
+  return semua.map(function (f) {
+    var opsi = {geometry: f.geometry(), scale: 1113, maxPixels: 1e9};
+    opsi.reducer = ee.Reducer.mean();
+    var rata = gambar.select('rata_rata').reduceRegion(opsi);
+    opsi.reducer = ee.Reducer.sum();
+    var total = gambar.select(['luas_min100', 'luas_min150']).reduceRegion(opsi);
+    return ee.Feature(null, {tahun: t, wilayah: f.get('wilayah')})
+      .set(rata).set(total);
+  });
+})).flatten();
+
+Export.table.toDrive({
+  collection: hasil, description: 'no2_statistik', fileFormat: 'CSV',
+  selectors: ['tahun', 'wilayah', 'rata_rata', 'luas_min100', 'luas_min150']
+});
+Export.image.toDrive({
+  image: peta.unmask(-9999), description: 'no2_peta', fileFormat: 'GeoTIFF',
+  crs: 'EPSG:4326', crsTransform: [0.01, 0, 106.2, 0, -0.01, -5.8], dimensions: '120x110'
+});
