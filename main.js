@@ -520,8 +520,7 @@
       el('time').innerHTML =
         pilihan('ya', state.a, 'Tahun pertama') +
         'dan' +
-        pilihan('yb', state.b, 'Tahun kedua') +
-        '<button id="tk">Tukar</button>';
+        pilihan('yb', state.b, 'Tahun kedua');
       el('ya').onchange = (e) => {
         state.a = +e.target.value;
         perbarui();
@@ -531,11 +530,6 @@
         state.b = +e.target.value;
         perbarui();
         el('yb').focus();
-      };
-      el('tk').onclick = () => {
-        [state.a, state.b] = [state.b, state.a];
-        perbarui();
-        el('tk').focus();
       };
       return;
     }

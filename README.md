@@ -17,12 +17,12 @@ A GIS dashboard comparing nitrogen dioxide (NO₂) levels in Greater Jakarta bef
 
 Greater Jakarta averages, 1 July to 30 September:
 
-| Year | Period            | Mean (µmol/m²) | Area ≥100 µmol/m² (km²) |
-|------|-------------------|----------------|-------------------------|
-| 2019 | Before pandemic   | 63             | 1,164                   |
-| 2020 | Restriction (PSBB) | 53            | 353                     |
-| 2025 | After recovery    | 61             | 886                     |
-| 2026 | Latest            | 82             | 2,067                   |
+| Year | Period             | Mean (µmol/m²) | Area ≥100 µmol/m² (km²) |
+|------|--------------------|----------------|-------------------------|
+| 2019 | Before pandemic    | 63             | 1,164                   |
+| 2020 | Restriction (PSBB) | 53             | 353                     |
+| 2025 | After recovery     | 61             | 886                     |
+| 2026 | Latest             | 82             | 2,067                   |
 
 ## Data and Methods
 
